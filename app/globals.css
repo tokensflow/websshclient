@@ -20,3 +20,6 @@ body {
 .prose-page code {
   @apply rounded bg-zinc-800 px-1 py-0.5 text-sm text-zinc-200;
 }
+.prose-page pre code {
+  @apply rounded-none bg-transparent p-0 text-zinc-100;
+}

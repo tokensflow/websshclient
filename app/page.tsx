@@ -21,6 +21,7 @@ const benefits = [
   [
     "Self-hostable",
     "The whole service, site and relay, is one Node.js process that runs on any VPS, so you can keep even connection metadata on your own machine.",
+    "/self-hosted",
   ],
 ];
 
@@ -88,10 +89,17 @@ export default function Home() {
       <section className="mt-16">
         <h2 className="text-2xl font-semibold">Why use a web SSH client</h2>
         <div className="mt-5 grid gap-5 sm:grid-cols-3">
-          {benefits.map(([title, body]) => (
+          {benefits.map(([title, body, href]) => (
             <div key={title} className="rounded-lg border border-zinc-800 p-5">
-              <h3 className="font-semibold">{title}</h3>
+              <h3 className="font-semibold">
+                {href ? <Link href={href} className="hover:text-emerald-400 hover:underline">{title}</Link> : title}
+              </h3>
               <p className="mt-2 text-sm leading-6 text-zinc-400">{body}</p>
+              {href && (
+                <Link href={href} className="mt-2 inline-block text-sm text-emerald-400 underline">
+                  docker run on your own VPS
+                </Link>
+              )}
             </div>
           ))}
         </div>
@@ -142,6 +150,7 @@ export default function Home() {
       <nav aria-label="More" className="mt-16 border-t border-zinc-800 pt-6 text-sm text-zinc-400">
         <ul className="flex flex-wrap gap-x-5 gap-y-2">
           <li><Link href="/pricing" className="hover:text-zinc-100">Pricing</Link></li>
+          <li><Link href="/self-hosted" className="hover:text-zinc-100">Self-hosted</Link></li>
         </ul>
       </nav>
     </div>

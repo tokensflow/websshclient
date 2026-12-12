@@ -18,7 +18,7 @@ Add no pages outside this list. Each page has a canonical URL pointing to itself
 | `/online-ssh` | | later |
 | `/vps-management` | | later |
 | `/pricing` | pricing | 0 (paid plans shown as coming soon) |
-| `/self-hosted` | | later |
+| `/self-hosted` | self-hosted ssh client | 1 (Docker deployment docs) |
 | `/free-ssh-client-for-{windows,mac,linux,ipad,iphone,android}` | | later |
 | `/blog/{slug}` | | later |
 

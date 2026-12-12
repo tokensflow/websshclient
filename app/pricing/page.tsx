@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 // Left to right: Pro, self-hosted Personal, Free. Only Free exists today, so
 // the paid plans say "coming soon" and have no buy button.
-const plans: { name: string; source: "pricing-pro" | "pricing-personal" | "pricing-free"; price: string; period: string; note: string; status: string; features: string[] }[] = [
+const plans: { name: string; source: "pricing-pro" | "pricing-personal" | "pricing-free"; price: string; period: string; note: string; status: string; features: string[]; guide?: string }[] = [
   {
     name: "Pro",
     source: "pricing-pro",
@@ -34,6 +34,7 @@ const plans: { name: string; source: "pricing-pro" | "pricing-personal" | "prici
     note: "Run it on your own server",
     status: "Coming soon",
     features: ["The whole service on your own VPS", "Keys and logs never leave your server", "One Docker container"],
+    guide: "/self-hosted",
   },
   {
     name: "Free",
@@ -85,6 +86,14 @@ export default function PricingPage() {
                 ))}
               </ul>
               <div className="mt-6 space-y-2">
+                {p.guide && (
+                  <Link
+                    href={p.guide}
+                    className="block rounded-md border border-zinc-700 py-2.5 text-center text-sm text-zinc-200 hover:bg-zinc-900"
+                  >
+                    Self-hosting guide
+                  </Link>
+                )}
                 {available && (
                   <Link
                     href="/terminal"
@@ -93,7 +102,7 @@ export default function PricingPage() {
                     Open Terminal
                   </Link>
                 )}
-                <WaitlistForm source={p.source} collapsed />
+                {!p.guide && <WaitlistForm source={p.source} collapsed />}
               </div>
             </section>
           );
