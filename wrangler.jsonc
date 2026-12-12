@@ -17,6 +17,15 @@
   "durable_objects": {
     "bindings": [{ "name": "LIMITS", "class_name": "RelayLimits" }]
   },
+  // Waitlist emails and analytics events (tables: waitlist, events).
+  "d1_databases": [
+    { "binding": "DB", "database_name": "websshclient", "database_id": "3410ac4e-0390-4fe8-a1e6-81a13f5c7db0" }
+  ],
+  // Per-IP limits for the waitlist and event endpoints.
+  "ratelimits": [
+    { "name": "WAITLIST_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
+    { "name": "EVENT_LIMIT", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } }
+  ],
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RelayLimits"] }],
   "routes": [
     { "pattern": "websshclient.com", "custom_domain": true },

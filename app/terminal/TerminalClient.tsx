@@ -5,6 +5,7 @@ import type { Terminal } from "@xterm/xterm";
 import type { FitAddon } from "@xterm/addon-fit";
 import "@xterm/xterm/css/xterm.css";
 import { connect, loadSshClient, type Session } from "@/lib/ssh-client";
+import { track } from "@/lib/track";
 
 type Phase = "form" | "connecting" | "connected" | "closed";
 
@@ -98,6 +99,7 @@ export default function TerminalClient() {
         onReady: () => {
           setPhase("connected");
           setStatus(`Connected to ${user}@${target}`);
+          track("terminal_connected");
           t.focus();
         },
         onClose: (err) => {

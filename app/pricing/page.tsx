@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import WaitlistForm from "../WaitlistForm";
+import TrackView from "./TrackView";
 
 export const metadata: Metadata = {
   title: { absolute: "Pricing – Web SSH Client" },
@@ -10,9 +12,10 @@ export const metadata: Metadata = {
 
 // Left to right: Pro, self-hosted Personal, Free. Only Free exists today, so
 // the paid plans say "coming soon" and have no buy button.
-const plans = [
+const plans: { name: string; source: "pricing-pro" | "pricing-personal" | "pricing-free"; price: string; period: string; note: string; status: string; features: string[] }[] = [
   {
     name: "Pro",
+    source: "pricing-pro",
     price: "$4.9",
     period: "/month",
     note: "or $39/year",
@@ -25,6 +28,7 @@ const plans = [
   },
   {
     name: "Self-hosted Personal",
+    source: "pricing-personal",
     price: "$59",
     period: "/year",
     note: "Run it on your own server",
@@ -33,6 +37,7 @@ const plans = [
   },
   {
     name: "Free",
+    source: "pricing-free",
     price: "$0",
     period: "",
     note: "No account needed",
@@ -49,6 +54,7 @@ const plans = [
 export default function PricingPage() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-12">
+      <TrackView />
       <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Simple Pricing</h1>
       <p className="mt-4 max-w-2xl text-zinc-300">
         The web SSH terminal is free to use today, with no account. Paid plans are not on sale yet; the prices below
@@ -78,18 +84,17 @@ export default function PricingPage() {
                   <li key={f}>– {f}</li>
                 ))}
               </ul>
-              {available ? (
-                <Link
-                  href="/terminal"
-                  className="mt-6 rounded-md bg-emerald-600 py-2.5 text-center font-medium text-white hover:bg-emerald-500"
-                >
-                  Open Terminal
-                </Link>
-              ) : (
-                <p className="mt-6 rounded-md border border-zinc-800 py-2.5 text-center text-sm text-zinc-500">
-                  Not available yet
-                </p>
-              )}
+              <div className="mt-6 space-y-2">
+                {available && (
+                  <Link
+                    href="/terminal"
+                    className="block rounded-md bg-emerald-600 py-2.5 text-center font-medium text-white hover:bg-emerald-500"
+                  >
+                    Open Terminal
+                  </Link>
+                )}
+                <WaitlistForm source={p.source} collapsed />
+              </div>
             </section>
           );
         })}

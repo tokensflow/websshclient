@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import WaitlistForm from "./WaitlistForm";
 
 export const metadata: Metadata = {
   title: { absolute: "Web SSH Client – Connect to Any Server From Your Browser" },
@@ -23,7 +24,9 @@ const benefits = [
   ],
 ];
 
-const faqs = [
+// The FAQPage structured data below uses these exact strings, so the visible
+// answers and the JSON-LD never drift apart. A third item links a phrase.
+const faqs: [string, string, string?][] = [
   [
     "What is a web SSH client?",
     "A web SSH client is an SSH terminal that runs in a web page. You enter your server's address and login and get a shell, just like the ssh command in a desktop terminal.",
@@ -38,7 +41,8 @@ const faqs = [
   ],
   [
     "Do I need an account?",
-    "No. Enter a host, port, username, and a password or private key, then connect. A free account for saving servers is planned.",
+    "No. Enter a host, port, username, and a password or private key, then connect. Want to save servers and sync them across devices? Join the waitlist and we'll email you when free accounts open.",
+    "#waitlist",
   ],
   [
     "Does the SSH terminal work with vim, htop, and tmux?",
@@ -46,9 +50,20 @@ const faqs = [
   ],
 ];
 
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map(([q, a]) => ({
+    "@type": "Question",
+    name: q,
+    acceptedAnswer: { "@type": "Answer", text: a },
+  })),
+};
+
 export default function Home() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:py-16">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <section className="max-w-3xl">
         <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">Web SSH Client in Your Browser</h1>
         <p className="mt-5 text-lg text-zinc-300">
@@ -64,6 +79,9 @@ export default function Home() {
             Open Terminal
           </Link>
           <p className="mt-2 text-sm text-zinc-500">No login needed.</p>
+        </div>
+        <div id="waitlist" className="mt-8 max-w-md scroll-mt-6">
+          <WaitlistForm source="home" label="Get an email when free accounts for saving servers open." />
         </div>
       </section>
 
@@ -102,10 +120,20 @@ export default function Home() {
       <section className="mt-16 max-w-3xl">
         <h2 className="text-2xl font-semibold">FAQ</h2>
         <dl className="mt-4 space-y-6">
-          {faqs.map(([q, a]) => (
+          {faqs.map(([q, a, link]) => (
             <div key={q}>
               <dt className="font-medium">{q}</dt>
-              <dd className="mt-1 text-zinc-400">{a}</dd>
+              <dd className="mt-1 text-zinc-400">
+                {link ? (
+                  <>
+                    {a.slice(0, a.indexOf("Join the waitlist"))}
+                    <a href={link} className="text-emerald-400 underline">Join the waitlist</a>
+                    {a.slice(a.indexOf("Join the waitlist") + "Join the waitlist".length)}
+                  </>
+                ) : (
+                  a
+                )}
+              </dd>
             </div>
           ))}
         </dl>

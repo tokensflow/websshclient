@@ -189,6 +189,55 @@ async function relay(ws, ip, host, port, env, ctx) {
   }
 }
 
+const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,255}\.[^\s@]{2,63}$/;
+const WAITLIST_SOURCES = new Set(["home", "terminal", "pricing-pro", "pricing-personal", "pricing-free"]);
+const CLIENT_EVENTS = new Set(["terminal_connected", "pricing_view"]);
+
+const json = (body, status = 200) => Response.json(body, { status });
+
+/** Stores one analytics event: its name, page path, and time. No IP, no email. */
+function recordEvent(env, name, path) {
+  return env.DB.prepare("INSERT INTO events (name, path, created_at) VALUES (?, ?, ?)")
+    .bind(name, String(path ?? "").slice(0, 100), new Date().toISOString())
+    .run();
+}
+
+/**
+ * POST /api/waitlist {email, source} and POST /api/event {name, path}.
+ * Same-origin only, rate-limited per client IP, small JSON bodies only.
+ */
+async function api(request, env, ctx, path) {
+  if (request.method !== "POST") return json({ error: "Method not allowed." }, 405);
+  if (!originAllowed(request, env)) return json({ error: "Forbidden." }, 403);
+  const ip = limitKey(request.headers.get("CF-Connecting-IP") ?? "unknown");
+  const limiter = path === "/api/waitlist" ? env.WAITLIST_LIMIT : env.EVENT_LIMIT;
+  if (!(await limiter.limit({ key: ip })).success) return json({ error: "Too many requests. Try again in a minute." }, 429);
+  if (Number(request.headers.get("Content-Length") ?? 0) > 1024) return json({ error: "Request too large." }, 413);
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "Invalid request." }, 400);
+  }
+
+  if (path === "/api/event") {
+    if (!CLIENT_EVENTS.has(body?.name)) return json({ error: "Unknown event." }, 400);
+    ctx.waitUntil(recordEvent(env, body.name, body.path));
+    return json({ ok: true });
+  }
+
+  const email = String(body?.email ?? "").trim().toLowerCase();
+  const source = WAITLIST_SOURCES.has(body?.source) ? body.source : "home";
+  if (!EMAIL.test(email)) return json({ error: "Enter a valid email address." }, 400);
+  const res = await env.DB.prepare("INSERT OR IGNORE INTO waitlist (email, source, created_at) VALUES (?, ?, ?)")
+    .bind(email, source, new Date().toISOString())
+    .run();
+  ctx.waitUntil(recordEvent(env, "waitlist_submit", source));
+  const added = res.meta.changes > 0;
+  log({ ev: "waitlist", source, added });
+  return json({ ok: true, added });
+}
+
 const worker = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -196,6 +245,7 @@ const worker = {
       url.hostname = url.hostname.slice(4);
       return Response.redirect(url.toString(), 301);
     }
+    if (url.pathname === "/api/waitlist" || url.pathname === "/api/event") return api(request, env, ctx, url.pathname);
     if (url.pathname !== "/relay") return env.ASSETS.fetch(request);
 
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {

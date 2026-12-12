@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import TerminalClient from "./TerminalClient";
+import WaitlistForm from "../WaitlistForm";
 
 export const metadata: Metadata = {
   title: { absolute: "Online SSH Terminal – Free Web SSH in Your Browser" },
@@ -9,10 +10,23 @@ export const metadata: Metadata = {
   alternates: { canonical: "/terminal" },
 };
 
+const appJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Web SSH Client",
+  url: "https://websshclient.com/terminal",
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Any (web browser)",
+  description:
+    "A free online SSH terminal that runs in your browser. Password and private key login; SSH encryption runs on your device.",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
 export default function TerminalPage() {
   return (
     <div className="flex flex-1 flex-col">
       <h1 className="bg-[#09090b] px-3 pt-2 text-sm font-semibold text-zinc-300">Online SSH Terminal</h1>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appJsonLd) }} />
       <TerminalClient />
 
       <div className="prose-page mx-auto w-full max-w-3xl px-4 py-10">
@@ -27,9 +41,12 @@ export default function TerminalPage() {
           Only servers on the public internet can be reached; private and local network addresses are refused. A session
           ends after 60 minutes, or after 10 minutes without input, and you can run 2 sessions at once.
         </p>
-        <p className="text-sm text-zinc-500">
-          Sign up for a free account to save servers and sync them across devices (coming soon).
-        </p>
+        <div className="not-prose my-6 max-w-md">
+          <WaitlistForm
+            source="terminal"
+            label="Sign up for a free account to save servers and sync them across devices (coming soon): join the waitlist."
+          />
+        </div>
 
         <h2>Supported authentication methods</h2>
         <ul>
