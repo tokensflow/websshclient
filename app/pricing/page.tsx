@@ -1,0 +1,112 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: { absolute: "Pricing – Web SSH Client" },
+  description:
+    "Web SSH Client is free to use today with no account. Planned paid plans: Pro at $4.9/mo or $39/yr, and a self-hosted Personal license at $59/yr.",
+  alternates: { canonical: "/pricing" },
+};
+
+// Left to right: Pro, self-hosted Personal, Free. Only Free exists today, so
+// the paid plans say "coming soon" and have no buy button.
+const plans = [
+  {
+    name: "Pro",
+    price: "$4.9",
+    period: "/month",
+    note: "or $39/year",
+    status: "Coming soon",
+    features: [
+      "Everything in Free",
+      "Saved servers, synced across your devices",
+      "Keys stored encrypted on your account",
+    ],
+  },
+  {
+    name: "Self-hosted Personal",
+    price: "$59",
+    period: "/year",
+    note: "Run it on your own server",
+    status: "Coming soon",
+    features: ["The whole service on your own VPS", "Keys and logs never leave your server", "One Docker container"],
+  },
+  {
+    name: "Free",
+    price: "$0",
+    period: "",
+    note: "No account needed",
+    status: "Available now",
+    features: [
+      "Browser SSH terminal, password or private key",
+      "2 sessions at once",
+      "Sessions up to 60 minutes, 10-minute idle timeout",
+      "40 connections per day",
+    ],
+  },
+];
+
+export default function PricingPage() {
+  return (
+    <div className="mx-auto w-full max-w-5xl px-4 py-12">
+      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Simple Pricing</h1>
+      <p className="mt-4 max-w-2xl text-zinc-300">
+        The web SSH terminal is free to use today, with no account. Paid plans are not on sale yet; the prices below
+        are what we plan to charge when they launch.
+      </p>
+
+      <div className="mt-10 grid gap-5 md:grid-cols-3">
+        {plans.map((p) => {
+          const available = p.status === "Available now";
+          return (
+            <section key={p.name} className="flex flex-col rounded-lg border border-zinc-800 p-6">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-lg font-semibold">{p.name}</h2>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-xs ${available ? "bg-emerald-900 text-emerald-200" : "bg-zinc-800 text-zinc-400"}`}
+                >
+                  {p.status}
+                </span>
+              </div>
+              <p className="mt-4">
+                <span className="text-3xl font-bold">{p.price}</span>
+                <span className="text-zinc-400">{p.period}</span>
+              </p>
+              <p className="text-sm text-zinc-500">{p.note}</p>
+              <ul className="mt-5 flex-1 space-y-2 text-sm text-zinc-300">
+                {p.features.map((f) => (
+                  <li key={f}>– {f}</li>
+                ))}
+              </ul>
+              {available ? (
+                <Link
+                  href="/terminal"
+                  className="mt-6 rounded-md bg-emerald-600 py-2.5 text-center font-medium text-white hover:bg-emerald-500"
+                >
+                  Open Terminal
+                </Link>
+              ) : (
+                <p className="mt-6 rounded-md border border-zinc-800 py-2.5 text-center text-sm text-zinc-500">
+                  Not available yet
+                </p>
+              )}
+            </section>
+          );
+        })}
+      </div>
+
+      <section className="prose-page mt-12 max-w-3xl">
+        <h2>Free plan limits</h2>
+        <p>
+          The free plan has the same limits for everyone and needs no sign-up: at most 2 sessions at once from one IP
+          address, each session ends after 60 minutes or after 10 minutes without input, and each IP address can open
+          40 connections per day. Servers on private and local networks cannot be reached.
+        </p>
+        <p>
+          Your password and key are used only by the SSH client in your browser tab. See{" "}
+          <Link href="/security" className="underline">security</Link>.
+        </p>
+      </section>
+    </div>
+  );
+}

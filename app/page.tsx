@@ -46,15 +46,6 @@ const faqs = [
   ],
 ];
 
-const platforms = [
-  ["windows", "Windows"],
-  ["mac", "Mac"],
-  ["linux", "Linux"],
-  ["ipad", "iPad"],
-  ["iphone", "iPhone"],
-  ["android", "Android"],
-];
-
 export default function Home() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:py-16">
@@ -123,14 +114,6 @@ export default function Home() {
       <nav aria-label="More" className="mt-16 border-t border-zinc-800 pt-6 text-sm text-zinc-400">
         <ul className="flex flex-wrap gap-x-5 gap-y-2">
           <li><Link href="/pricing" className="hover:text-zinc-100">Pricing</Link></li>
-          <li><Link href="/self-hosted" className="hover:text-zinc-100">Self-hosted</Link></li>
-          {platforms.map(([slug, name]) => (
-            <li key={slug}>
-              <Link href={`/free-ssh-client-for-${slug}`} className="hover:text-zinc-100">
-                Free SSH client for {name}
-              </Link>
-            </li>
-          ))}
         </ul>
       </nav>
     </div>
