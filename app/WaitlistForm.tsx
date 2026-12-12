@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SELF_HOSTED } from "@/lib/site";
 
 type Source = "home" | "terminal" | "pricing-pro" | "pricing-personal" | "pricing-free";
 
@@ -22,6 +23,8 @@ export default function WaitlistForm({
   const [open, setOpen] = useState(!collapsed);
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [message, setMessage] = useState("");
+
+  if (SELF_HOSTED) return null;
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();

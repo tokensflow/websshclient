@@ -1,0 +1,12 @@
+# Self-hosted Web SSH Client. First: cp .env.example .env and set BASE_URL.
+# Then: docker compose up -d
+services:
+  webssh:
+    image: ghcr.io/tokensflow/websshclient:latest
+    container_name: webssh
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file: .env
+    volumes:
+      - ./data:/data

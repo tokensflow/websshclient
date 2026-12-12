@@ -52,7 +52,18 @@ Production runs entirely on Cloudflare (`wrangler.jsonc`, `npm run deploy`):
 - The client IP comes from `CF-Connecting-IP`, which Cloudflare sets and clients cannot spoof.
 - `www.websshclient.com` redirects to the apex.
 
-Self-hosting uses the Node path instead: `server.mjs` serves Next.js and `/relay` on one port (a long-running process, so not Vercel serverless). Run it behind a TLS proxy with `TRUST_PROXY=1`. Both relays share `relay/guard.mjs` and `relay/limits.mjs`.
+Self-hosting uses the Node path instead: `server.mjs` serves Next.js, `/relay`, and `/api/health` on one port (a long-running process, so not Vercel serverless). Both relays share `relay/guard.mjs` and `relay/limits.mjs`.
+
+## Self-hosted Docker image
+
+One image, one container, one Node process: `Dockerfile` (multi-stage, Next.js standalone output, `node:22-slim`, Node runs as the `node` user), `docker-compose.yml`, `.env.example`. GitHub Actions (`.github/workflows/image.yml`) smoke-tests every push and publishes `ghcr.io/tokensflow/websshclient` as `:latest` and `:<version>` for amd64 and arm64 on a `v<version>` tag.
+
+- Settings come from the environment and are checked at startup (`relay/config.mjs`); a missing `BASE_URL` or any invalid value stops startup with a message naming the variable. `BASE_URL` is the only required variable and is the Origin allow-list for `/relay`.
+- State lives only in `DATA_DIR` (`/data`): an SQLite file (built-in `node:sqlite`) holding today's per-IP connection counts, so a restart does not reset the daily cap. No external database.
+- The same safety limits apply with the same defaults. `MAX_CONCURRENT_PER_IP`, `SESSION_MAX_MINUTES`, `IDLE_TIMEOUT_MINUTES`, and `CONNECTIONS_PER_IP_PER_DAY` are configurable for self-hosters only; the Cloudflare relay keeps the fixed values.
+- `ALLOW_PRIVATE_TARGETS=true` (default false, logged as a warning at startup) admits 10/8, 172.16/12, 192.168/16, 100.64/10, and fc00::/7. Loopback, link-local, and metadata addresses (169.254.169.254, 100.100.100.200, fd00:ec2::254) stay blocked. The Cloudflare relay never sets it.
+- Behind a reverse proxy, X-Forwarded-For is read only when the TCP peer is in `TRUSTED_PROXIES` (IPs or CIDR ranges).
+- Self-hosted builds (`NEXT_PUBLIC_SELF_HOSTED=1`) hide the websshclient.com waitlist and send no analytics events.
 
 ## Safety limits (mandatory, never simplify away)
 
@@ -60,4 +71,4 @@ Self-hosting uses the Node path instead: `server.mjs` serves Next.js and `/relay
 - Log connection metadata only, never command content or terminal output.
 - At most 2 concurrent sessions per IP, 60-minute session cap, 10-minute idle disconnect.
 - Rate-limit connection attempts (6 per minute per IP) and cap anonymous use at 40 connections per IP per day.
-- Only pages served by this site may open the relay WebSocket (Origin check).
+- Only pages served by this site may open the relay WebSocket (Origin check; self-hosted: `BASE_URL`).

@@ -1,0 +1,14 @@
+.git
+.github
+.amp
+.next
+.wrangler
+node_modules
+out
+data
+wasm
+.env*
+!.env.example
+*.pem
+*.key
+*.log

@@ -81,6 +81,65 @@ const blocked6 = [
   ["ff00::", 8], // multicast
 ].map(([p, bits]) => [parseV6(p), BigInt(128 - bits)]);
 
+// Self-hosters may opt in to these (ALLOW_PRIVATE_TARGETS=true) to reach their
+// own LAN, Tailscale, or Docker hosts. Loopback, link-local, and the metadata
+// addresses below stay blocked even then. The Cloudflare relay never opts in.
+const private4 = [
+  ["10.0.0.0", 8],
+  ["100.64.0.0", 10],
+  ["172.16.0.0", 12],
+  ["192.168.0.0", 16],
+].map(([p, bits]) => [parseV4(p), BigInt(32 - bits)]);
+const private6 = [["fc00::", 7]].map(([p, bits]) => [parseV6(p), BigInt(128 - bits)]);
+const metadata = [parseV4("100.100.100.200"), parseV6("fd00:ec2::254")];
+
+/** True when ip is in a range the private-targets opt-in opens. @param {string} ip */
+function isOptInPrivate(ip) {
+  const v4 = parseV4(ip);
+  if (v4 !== null) return !metadata.includes(v4) && private4.some(([p, shift]) => v4 >> shift === p >> shift);
+  const v6 = parseV6(ip);
+  if (v6 !== null) return !metadata.includes(v6) && private6.some(([p, shift]) => v6 >> shift === p >> shift);
+  return false;
+}
+
+/**
+ * Parses a comma-separated list of IPs and CIDR ranges, such as
+ * "172.16.0.0/12,10.0.0.5". Returns a matcher, or throws on a bad entry.
+ * @param {string} list
+ * @returns {(ip: string) => boolean}
+ */
+export function parseCidrList(list) {
+  const ranges = list
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((entry) => {
+      const [addr, bits, extra] = entry.split("/");
+      const v4 = parseV4(addr);
+      const value = v4 ?? parseV6(addr);
+      const width = v4 !== null ? 32 : 128;
+      const prefix = bits === undefined ? width : /^\d{1,3}$/.test(bits) ? Number(bits) : NaN;
+      if (value === null || extra !== undefined || !(prefix >= 0 && prefix <= width)) {
+        throw new Error(`"${entry}" is not an IP address or CIDR range.`);
+      }
+      return { width, value, shift: BigInt(width - prefix) };
+    });
+  return (ip) => {
+    const n = normalizeIp(ip);
+    const v4 = parseV4(n);
+    const value = v4 ?? parseV6(n);
+    const width = v4 !== null ? 32 : 128;
+    return value !== null && ranges.some((r) => r.width === width && value >> r.shift === r.value >> r.shift);
+  };
+}
+
+/** Writes an IPv4-mapped IPv6 address ("::ffff:1.2.3.4") as plain IPv4. @param {string} ip */
+export function normalizeIp(ip) {
+  const v6 = parseV6(ip);
+  if (v6 === null || v6 >> 32n !== 0xffffn) return ip;
+  return [24n, 16n, 8n, 0n].map((s) => (v6 >> s) & 255n).join(".");
+}
+
 export class RefusedError extends Error {
   /** @param {number} code WebSocket close code @param {string} message */
   constructor(code, message) {
@@ -89,8 +148,14 @@ export class RefusedError extends Error {
   }
 }
 
-/** True for anything that is not a public unicast IP. @param {string} ip */
-export function isBlockedAddress(ip) {
+/**
+ * True for anything that is not a public unicast IP. With allowPrivate, the
+ * private, CGNAT, and unique-local ranges are allowed, except metadata IPs.
+ * @param {string} ip
+ * @param {{allowPrivate?: boolean}} [opts]
+ */
+export function isBlockedAddress(ip, { allowPrivate = false } = {}) {
+  if (allowPrivate && isOptInPrivate(ip)) return false;
   const v4 = parseV4(ip);
   if (v4 !== null) return blocked4.some(([p, shift]) => v4 >> shift === p >> shift);
   const v6 = parseV6(ip);
@@ -117,8 +182,10 @@ const HOSTNAME = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](
  * @param {string} host
  * @param {string|number} port
  * @param {(host: string) => Promise<{address: string, family: number}[]>} lookup
+ * @param {{allowPrivate?: boolean}} [opts] allowPrivate also admits .local and
+ *   .internal names; their addresses are still checked after resolution.
  */
-export async function resolveTarget(host, port, lookup) {
+export async function resolveTarget(host, port, lookup, { allowPrivate = false } = {}) {
   const portNum = Number(port);
   if (!Number.isInteger(portNum) || portNum < 1 || portNum > 65535) {
     throw new RefusedError(4400, "Invalid port.");
@@ -138,7 +205,8 @@ export async function resolveTarget(host, port, lookup) {
       !HOSTNAME.test(name) ||
       /^[\d.]+$/.test(name) ||
       /^localhost\.?$/i.test(name) ||
-      /\.(localhost|local|internal)\.?$/i.test(name)
+      /\.localhost\.?$/i.test(name) ||
+      (!allowPrivate && /\.(local|internal)\.?$/i.test(name))
     ) {
       throw new RefusedError(4403, "This host is not allowed.");
     }
@@ -151,8 +219,13 @@ export async function resolveTarget(host, port, lookup) {
   }
   // Refuse if any answer is private, so a name cannot mix a public and a
   // private address and hope the relay picks the private one.
-  if (addresses.some((a) => isBlockedAddress(a.address))) {
-    throw new RefusedError(4403, "Private, loopback, link-local, and metadata addresses are not allowed.");
+  if (addresses.some((a) => isBlockedAddress(a.address, { allowPrivate }))) {
+    throw new RefusedError(
+      4403,
+      allowPrivate
+        ? "Loopback, link-local, and metadata addresses are not allowed."
+        : "Private, loopback, link-local, and metadata addresses are not allowed.",
+    );
   }
   // Prefer IPv4: some hosts publish AAAA records that do not accept SSH.
   const pick = addresses.find((a) => a.family === 4) ?? addresses[0];

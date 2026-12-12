@@ -5,7 +5,7 @@
 import dns from "node:dns/promises";
 import net from "node:net";
 import { WebSocketServer } from "ws";
-import { limitKey, resolveTarget, RefusedError } from "./guard.mjs";
+import { ipFamily, limitKey, normalizeIp, resolveTarget, RefusedError } from "./guard.mjs";
 import { Limiter, LIMITS } from "./limits.mjs";
 
 export const RELAY_PATH = "/relay";
@@ -16,48 +16,60 @@ function log(event) {
 }
 
 /**
- * The client IP. Behind a reverse proxy, set TRUST_PROXY=1 so the relay reads
- * the address the proxy appended to X-Forwarded-For; otherwise a client could
- * spoof the header and dodge the per-IP limits.
+ * The client IP. X-Forwarded-For counts only when the TCP peer is a trusted
+ * proxy; the relay then walks the header from the right and takes the first
+ * address that is not a trusted proxy. Anything left of that is
+ * client-supplied and ignored, so a client cannot spoof its way past the
+ * per-IP limits.
  * @param {import("node:http").IncomingMessage} req
+ * @param {(ip: string) => boolean} isTrustedProxy
  */
-function clientIp(req) {
-  if (process.env.TRUST_PROXY === "1") {
-    const xff = String(req.headers["x-forwarded-for"] ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-    if (xff.length) return xff[xff.length - 1];
+export function clientIp(req, isTrustedProxy) {
+  let ip = normalizeIp(req.socket.remoteAddress ?? "unknown");
+  if (!isTrustedProxy(ip)) return ip;
+  const hops = String(req.headers["x-forwarded-for"] ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  while (hops.length) {
+    const hop = normalizeIp(hops.pop());
+    if (!ipFamily(hop)) break;
+    ip = hop;
+    if (!isTrustedProxy(hop)) break;
   }
-  return req.socket.remoteAddress ?? "unknown";
-}
-
-/** Only pages served by this site may open relay sockets. */
-function originAllowed(req) {
-  const origin = req.headers.origin;
-  if (!origin) return false;
-  const allowed = (process.env.ALLOWED_ORIGINS ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-  if (allowed.length) return allowed.includes(origin);
-  try {
-    const host = req.headers["x-forwarded-host"] ?? req.headers.host;
-    return new URL(origin).host === host;
-  } catch {
-    return false;
-  }
+  return ip;
 }
 
 /**
  * Attaches the relay to an HTTP server. Returns an upgrade handler that
  * returns true when it took the request.
- * @param {{limits?: typeof LIMITS, resolve?: typeof resolveTarget}} [opts]
+ * @param {{
+ *   origins: string[],
+ *   limits?: typeof LIMITS,
+ *   allowPrivateTargets?: boolean,
+ *   isTrustedProxy?: (ip: string) => boolean,
+ *   store?: ReturnType<typeof import("./store.mjs").openStore>,
+ *   resolve?: (host: string, port: string) => Promise<{ip: string, port: number}>,
+ * }} opts origins: the only page origins that may open relay sockets.
  */
-export function createRelay(opts = {}) {
+export function createRelay(opts) {
   const limits = opts.limits ?? LIMITS;
+  const isTrustedProxy = opts.isTrustedProxy ?? (() => false);
+  const allowPrivate = opts.allowPrivateTargets ?? false;
   const resolve =
-    opts.resolve ?? ((host, port) => resolveTarget(host, port, (h) => dns.lookup(h, { all: true, verbatim: true })));
+    opts.resolve ??
+    ((host, port) => resolveTarget(host, port, (h) => dns.lookup(h, { all: true, verbatim: true }), { allowPrivate }));
   const limiter = new Limiter(limits);
-  setInterval(() => limiter.sweep(), 60_000).unref();
+  // Daily caps survive a restart: reload today's counts from the store.
+  const today = () => new Date().toISOString().slice(0, 10);
+  for (const row of opts.store?.dailyCounts(today()) ?? []) limiter.daily.set(row.ip, { day: row.day, count: row.count });
+  setInterval(() => {
+    limiter.sweep();
+    opts.store?.pruneBefore(today());
+  }, 60_000).unref();
+  const idleMessage = `Disconnected after ${limits.idleMs / 60_000} minutes without input.`;
+  const capMessage = `Session reached the ${limits.sessionMaxMs / 60_000}-minute limit.`;
   const wss = new WebSocketServer({ noServer: true, maxPayload: 256 * 1024 });
 
   wss.on("connection", async (ws, req, url) => {
-    const ip = limitKey(clientIp(req));
+    const ip = limitKey(clientIp(req, isTrustedProxy));
     const host = url.searchParams.get("host") ?? "";
     const port = url.searchParams.get("port") ?? "22";
     const started = Date.now();
@@ -69,6 +81,8 @@ export function createRelay(opts = {}) {
     let timers = [];
 
     const refusal = limiter.tryStart(ip);
+    const daily = limiter.daily.get(ip);
+    if (daily) opts.store?.saveDailyCount(ip, daily.day, daily.count);
     if (refusal) {
       log({ ev: "refused", ip, host, port, reason: refusal.message });
       ws.close(refusal.code, refusal.message);
@@ -101,11 +115,8 @@ export function createRelay(opts = {}) {
     }
     if (ended) return;
 
-    let idle = setTimeout(() => end(4408, "Disconnected after 10 minutes without input."), limits.idleMs);
-    timers = [
-      idle,
-      setTimeout(() => end(4408, "Session reached the 60-minute limit."), limits.sessionMaxMs),
-    ];
+    let idle = setTimeout(() => end(4408, idleMessage), limits.idleMs);
+    timers = [idle, setTimeout(() => end(4408, capMessage), limits.sessionMaxMs)];
 
     log({ ev: "connect", ip, host, port, ip_target: target.ip });
     tcp = net.connect({ host: target.ip, port: target.port });
@@ -137,7 +148,7 @@ export function createRelay(opts = {}) {
       if (!isBinary) return;
       bytesUp += data.length;
       clearTimeout(idle);
-      idle = setTimeout(() => end(4408, "Disconnected after 10 minutes without input."), limits.idleMs);
+      idle = setTimeout(() => end(4408, idleMessage), limits.idleMs);
       timers[0] = idle;
       tcp?.write(data);
     });
@@ -151,7 +162,8 @@ export function createRelay(opts = {}) {
   return function handleUpgrade(req, socket, head) {
     const url = new URL(req.url ?? "/", "http://relay");
     if (url.pathname !== RELAY_PATH) return false;
-    if (!originAllowed(req)) {
+    // Only pages served at BASE_URL may open relay sockets.
+    if (!opts.origins.includes(String(req.headers.origin ?? ""))) {
       socket.end("HTTP/1.1 403 Forbidden\r\n\r\n");
       return true;
     }
