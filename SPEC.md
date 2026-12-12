@@ -44,7 +44,15 @@ Fallback if this proves impractical: a Node `ssh2` relay, where the server perfo
 
 ## Hosting
 
-The relay is a long-running Node WebSocket service (`server.mjs` serves Next.js and `/relay` on one port), so it cannot run on Vercel serverless or edge. Deploy to a VPS, Fly.io, or Railway, behind a TLS proxy with `TRUST_PROXY=1`.
+Production runs entirely on Cloudflare (`wrangler.jsonc`, `npm run deploy`):
+
+- The site is a static Next.js export (`out/`) served as Workers static assets.
+- `worker/index.mjs` serves `/relay`: the Worker request holding the WebSocket opens the TCP connection with `connect()` and pipes bytes. DNS goes over DNS-over-HTTPS so the relay can check every address and connect by IP.
+- A Durable Object per client IP (IPv6: per /64) holds only the limit counters. Session slots are leases that expire after the 60-minute cap, so a crashed Worker cannot hold a slot.
+- The client IP comes from `CF-Connecting-IP`, which Cloudflare sets and clients cannot spoof.
+- `www.websshclient.com` redirects to the apex.
+
+Self-hosting uses the Node path instead: `server.mjs` serves Next.js and `/relay` on one port (a long-running process, so not Vercel serverless). Run it behind a TLS proxy with `TRUST_PROXY=1`. Both relays share `relay/guard.mjs` and `relay/limits.mjs`.
 
 ## Safety limits (mandatory, never simplify away)
 

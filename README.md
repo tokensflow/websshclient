@@ -2,7 +2,8 @@
 
 Browser-based SSH terminal for websshclient.com. See SPEC.md for scope and architecture, CLAUDE.md for agent rules.
 
-- `npm run dev` / `npm run build && npm start`: Next.js site plus the `/relay` WebSocket on one port (`server.mjs`).
+- `npm run deploy`: production on Cloudflare (static export plus the relay Worker, `worker/index.mjs`). Needs `CLOUDFLARE_API_TOKEN`.
+- `npm run dev` / `npm run build && npm start`: self-hosted Node server, the site plus the `/relay` WebSocket on one port (`server.mjs`).
 - `npm run build:wasm`: rebuilds `public/ssh.wasm` from `wasm/` (needs Go).
 - `npm test`: address guard and limiter tests.
 

@@ -2,9 +2,10 @@
 // The browser runs SSH itself, so everything this relay carries after the
 // version banner is encrypted. It never parses, stores, or logs that data;
 // it logs only connection metadata.
+import dns from "node:dns/promises";
 import net from "node:net";
 import { WebSocketServer } from "ws";
-import { resolveTarget, RefusedError } from "./guard.mjs";
+import { limitKey, resolveTarget, RefusedError } from "./guard.mjs";
 import { Limiter, LIMITS } from "./limits.mjs";
 
 export const RELAY_PATH = "/relay";
@@ -49,13 +50,14 @@ function originAllowed(req) {
  */
 export function createRelay(opts = {}) {
   const limits = opts.limits ?? LIMITS;
-  const resolve = opts.resolve ?? resolveTarget;
+  const resolve =
+    opts.resolve ?? ((host, port) => resolveTarget(host, port, (h) => dns.lookup(h, { all: true, verbatim: true })));
   const limiter = new Limiter(limits);
   setInterval(() => limiter.sweep(), 60_000).unref();
   const wss = new WebSocketServer({ noServer: true, maxPayload: 256 * 1024 });
 
   wss.on("connection", async (ws, req, url) => {
-    const ip = clientIp(req);
+    const ip = limitKey(clientIp(req));
     const host = url.searchParams.get("host") ?? "";
     const port = url.searchParams.get("port") ?? "22";
     const started = Date.now();

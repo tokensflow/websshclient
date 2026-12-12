@@ -1,0 +1,26 @@
+// Cloudflare deployment: static site from out/ (npm run build:cf) plus the
+// relay Worker and its per-IP limits Durable Object. Deploy with npm run deploy.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "websshclient",
+  "account_id": "9fd06e936555bfcf0350918fc0b3f338",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    // The Worker runs first to redirect www and to serve /relay.
+    "run_worker_first": true,
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "LIMITS", "class_name": "RelayLimits" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RelayLimits"] }],
+  "routes": [
+    { "pattern": "websshclient.com", "custom_domain": true },
+    { "pattern": "www.websshclient.com", "custom_domain": true }
+  ],
+  "observability": { "enabled": true }
+}

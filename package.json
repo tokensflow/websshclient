@@ -8,7 +8,9 @@
     "start": "NODE_ENV=production node server.mjs",
     "lint": "eslint",
     "build:wasm": "cd wasm && GOOS=js GOARCH=wasm go build -trimpath -ldflags=\"-s -w\" -o ../public/ssh.wasm . && cp \"$(go env GOROOT)/lib/wasm/wasm_exec.js\" ../public/",
-    "test": "node --test relay/"
+    "test": "node --test relay/",
+    "build:cf": "NEXT_OUTPUT=export next build",
+    "deploy": "npm run build:cf && wrangler deploy"
   },
   "dependencies": {
     "@xterm/addon-fit": "^0.11.0",
@@ -27,6 +29,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.173.1"
   }
 }
