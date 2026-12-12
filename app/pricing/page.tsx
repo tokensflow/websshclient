@@ -63,7 +63,7 @@ export default function PricingPage() {
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-lg font-semibold">{p.name}</h2>
                 <span
-                  className={`rounded-full px-2 py-0.5 text-xs ${available ? "bg-emerald-900 text-emerald-200" : "bg-zinc-800 text-zinc-400"}`}
+                  className={`shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-xs ${available ? "bg-emerald-900 text-emerald-200" : "bg-zinc-800 text-zinc-400"}`}
                 >
                   {p.status}
                 </span>
