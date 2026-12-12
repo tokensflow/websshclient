@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.prose-page h2 {
+  @apply mt-10 mb-3 text-xl font-semibold text-zinc-100;
+}
+.prose-page p,
+.prose-page li {
+  @apply leading-7 text-zinc-300;
+}
+.prose-page p {
+  @apply mb-4;
+}
+.prose-page ul {
+  @apply mb-4 list-disc space-y-1 pl-6;
+}
+.prose-page code {
+  @apply rounded bg-zinc-800 px-1 py-0.5 text-sm text-zinc-200;
+}

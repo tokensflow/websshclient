@@ -1,0 +1,55 @@
+# Web SSH Client – spec
+
+Domain: https://websshclient.com
+
+A browser-based SSH tool for indie developers with 1–5 VPSes: open a web page and connect to your server, no client install.
+
+## Page list (fixed)
+
+Add no pages outside this list. Each page has a canonical URL pointing to itself, and no two pages target the same search term.
+
+| Path | Target term | Phase |
+| --- | --- | --- |
+| `/` | web ssh, online ssh, ssh terminal | 0 |
+| `/terminal` | online ssh terminal | 0 |
+| `/security` | (how credentials are handled) | 0 |
+| `/robots.txt`, `/sitemap.xml` | – | 0 |
+| `/web-ssh` | | later |
+| `/online-ssh` | | later |
+| `/vps-management` | | later |
+| `/pricing` | | later |
+| `/self-hosted` | | later |
+| `/free-ssh-client-for-{windows,mac,linux,ipad,iphone,android}` | | later |
+| `/blog/{slug}` | | later |
+
+Every page has a unique title, description, and H1, and its full text is in the server-rendered HTML (no empty client-rendered div).
+
+## Phase 0 scope
+
+- `/`: title "Web SSH Client – Connect to Any Server From Your Browser", H1 "Web SSH Client in Your Browser". Order: 60-word intro, "Open Terminal" button above the fold (no login), H2 three benefits, H2 how to use it in 3 steps, H2 privacy linking to /security, H2 FAQ (5 items), internal links to /pricing, /self-hosted, and the six platform pages.
+- `/terminal`: title "Online SSH Terminal – Free Web SSH in Your Browser", H1 "Online SSH Terminal". Works with no login. The terminal fills the top of the screen; the form asks for host, port, user, and a password or private key. Below: about 150 words, one line about a free account for saving servers and syncing, an H2 on supported auth methods, links to / and /pricing. Tool page, no marketing copy.
+- `/security`: explains how credentials are handled.
+- Not in Phase 0: accounts, payments, SFTP, port forwarding, teams, mobile app, i18n.
+
+## Architecture decision: SSH runs in the browser
+
+The original spec named a Node `ssh2` relay. We chose to run the SSH protocol in the browser instead:
+
+- The SSH client is Go's `golang.org/x/crypto/ssh` compiled to WebAssembly (`wasm/main.go` → `public/ssh.wasm`, about 1.9 MB gzipped). It does key exchange, encryption, host key checks, and authentication in the tab.
+- The server (`relay/`) is a WebSocket-to-TCP relay. It sees the target host and port, then forwards bytes that are already SSH-encrypted.
+
+Why: the server never sees passwords, keys, commands, or output, so /security can say so plainly, and a compromised or subpoenaed relay leaks nothing but connection metadata. The cost is a ~2 MB one-time download before the first connection, and host key checks must happen in the browser (trust on first use, stored in localStorage).
+
+Fallback if this proves impractical: a Node `ssh2` relay, where the server performs SSH and therefore handles credentials in memory. /security would then have to say that.
+
+## Hosting
+
+The relay is a long-running Node WebSocket service (`server.mjs` serves Next.js and `/relay` on one port), so it cannot run on Vercel serverless or edge. Deploy to a VPS, Fly.io, or Railway, behind a TLS proxy with `TRUST_PROXY=1`.
+
+## Safety limits (mandatory, never simplify away)
+
+- Refuse loopback, private, link-local, CGNAT, documentation, multicast, and cloud metadata ranges, IPv4 and IPv6, including IPv6 forms that embed IPv4. Check after DNS resolution, refuse if any answer is blocked, and connect to the checked IP (blocks DNS rebinding).
+- Log connection metadata only, never command content or terminal output.
+- At most 2 concurrent sessions per IP, 60-minute session cap, 10-minute idle disconnect.
+- Rate-limit connection attempts (6 per minute per IP) and cap anonymous use at 40 connections per IP per day.
+- Only pages served by this site may open the relay WebSocket (Origin check).

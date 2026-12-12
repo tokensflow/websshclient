@@ -1,0 +1,51 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import TerminalClient from "./TerminalClient";
+
+export const metadata: Metadata = {
+  title: { absolute: "Online SSH Terminal – Free Web SSH in Your Browser" },
+  description:
+    "Paste a host and connect. A free online SSH terminal that runs in your browser — nothing to download. Sign up to save servers and sync across devices.",
+  alternates: { canonical: "/terminal" },
+};
+
+export default function TerminalPage() {
+  return (
+    <div className="flex flex-1 flex-col">
+      <h1 className="bg-[#09090b] px-3 pt-2 text-sm font-semibold text-zinc-300">Online SSH Terminal</h1>
+      <TerminalClient />
+
+      <div className="prose-page mx-auto w-full max-w-3xl px-4 py-10">
+        <p>
+          Enter the host name or IP address of your server, the SSH port (22 unless you changed it), and your username.
+          Then log in with a password or a private key. Keys in OpenSSH, PEM, and PKCS#8 format work, and encrypted keys
+          ask for their passphrase. The first time you connect to a server, you see its host key fingerprint; compare it
+          with your server&apos;s before you continue. This browser remembers it and warns you if it changes.
+        </p>
+        <p>
+          The terminal supports colors, resizing, copy and paste, and full-screen programs such as vim, htop, and tmux.
+          Only servers on the public internet can be reached; private and local network addresses are refused. A session
+          ends after 60 minutes, or after 10 minutes without input, and you can run 2 sessions at once.
+        </p>
+        <p className="text-sm text-zinc-500">
+          Sign up for a free account to save servers and sync them across devices (coming soon).
+        </p>
+
+        <h2>Supported authentication methods</h2>
+        <ul>
+          <li>Password, including servers that ask for it through keyboard-interactive login.</li>
+          <li>Private key: Ed25519, ECDSA, and RSA, pasted or loaded from a file, with or without a passphrase.</li>
+        </ul>
+        <p>
+          Your password and key are used only by the SSH client in this tab. See{" "}
+          <Link href="/security" className="underline">security</Link>.
+        </p>
+
+        <p className="mt-8 flex gap-5 text-sm">
+          <Link href="/" className="text-emerald-400 underline">Web SSH Client home</Link>
+          <Link href="/pricing" className="text-emerald-400 underline">Pricing</Link>
+        </p>
+      </div>
+    </div>
+  );
+}
