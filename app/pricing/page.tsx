@@ -10,9 +10,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/pricing" },
 };
 
-// Left to right: Pro, self-hosted Commercial, Free. Only Free exists today, so
-// the paid plans say "coming soon" and have no buy button.
-const plans: { name: string; source: "pricing-pro" | "pricing-personal" | "pricing-free"; price: string; period: string; note: string; status: string; features: string[]; footnote?: [string, string] }[] = [
+// Left to right: Pro, self-hosted Commercial, Free. Pro is not built yet, so it
+// says "coming soon" and offers the waitlist. Self-hosted Commercial is sold by
+// email: it has no checkout, so its button opens a mail to the license address.
+const plans: { name: string; source: "pricing-pro" | "pricing-personal" | "pricing-free"; price: string; period: string; note: string; status: string; features: string[]; footnote?: [string, string]; buy?: string }[] = [
   {
     name: "Pro",
     source: "pricing-pro",
@@ -32,9 +33,10 @@ const plans: { name: string; source: "pricing-pro" | "pricing-personal" | "prici
     price: "$59",
     period: "/year",
     note: "One license for commercial or team use on your own server",
-    status: "Coming soon",
+    status: "Available now",
     features: ["The whole service on your own VPS", "Keys and logs never leave your server", "One Docker container"],
     footnote: ["/self-hosted#licensing", "Personal use is free"],
+    buy: "mailto:miaiuy549@gmail.com?subject=Web%20SSH%20Client%20commercial%20license",
   },
   {
     name: "Free",
@@ -58,8 +60,8 @@ export default function PricingPage() {
       <TrackView />
       <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Simple Pricing</h1>
       <p className="mt-4 max-w-2xl text-zinc-300">
-        The web SSH terminal is free to use today, with no account. Paid plans are not on sale yet; the prices below
-        are what we plan to charge when they launch.
+        The web SSH terminal is free to use today, with no account. The self-hosted commercial license is on sale now
+        by email. Pro is not on sale yet; its price is what we plan to charge when it launches.
       </p>
 
       <div className="mt-10 grid gap-5 md:grid-cols-3">
@@ -86,7 +88,15 @@ export default function PricingPage() {
                 ))}
               </ul>
               <div className="mt-6 space-y-2">
-                {available && (
+                {p.buy && (
+                  <a
+                    href={p.buy}
+                    className="block rounded-md bg-emerald-600 py-2.5 text-center font-medium text-white hover:bg-emerald-500"
+                  >
+                    Buy by email
+                  </a>
+                )}
+                {available && !p.buy && (
                   <Link
                     href="/terminal"
                     className="block rounded-md bg-emerald-600 py-2.5 text-center font-medium text-white hover:bg-emerald-500"
@@ -94,7 +104,7 @@ export default function PricingPage() {
                     Open Terminal
                   </Link>
                 )}
-                <WaitlistForm source={p.source} collapsed />
+                {!p.buy && <WaitlistForm source={p.source} collapsed />}
                 {p.footnote && (
                   <Link href={p.footnote[0]} className="block text-center text-xs text-zinc-500 underline hover:text-zinc-300">
                     {p.footnote[1]}
