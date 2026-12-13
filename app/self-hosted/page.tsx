@@ -210,8 +210,7 @@ export default function SelfHostedPage() {
 
       <h2>Environment variables</h2>
       <p>
-        Pass them with <code>-e NAME=value</code>, or copy{" "}
-        <a href={`${REPO}/blob/main/.env.example`} className="underline"><code>.env.example</code></a> from the repository and use{" "}
+        Pass them with <code>-e NAME=value</code>, or copy <a href={`${REPO}/blob/main/.env.example`} className="underline"><code>.env.example</code></a> from the repository and use{" "}
         <code>--env-file</code>. An invalid value stops the container at startup with a message that names the variable;
         it never falls back to a default silently.
       </p>
