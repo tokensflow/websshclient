@@ -305,9 +305,11 @@ export default function SelfHostedPage() {
       <h2 id="licensing">Licensing</h2>
       <p>
         Personal use is free. Commercial or team use costs $59 per year. The software has no license check and never
-        phones home; we rely on the honor system. Commercial licenses are not on sale yet: to be told when they are,
-        join the list on the{" "}
-        <a href="https://websshclient.com/pricing" className="underline">pricing page</a>.
+        phones home; we rely on the honor system. To buy a commercial license, email{" "}
+        <a href="mailto:miaiuy549@gmail.com?subject=Web%20SSH%20Client%20commercial%20license" className="text-emerald-400 underline">
+          miaiuy549@gmail.com
+        </a>{" "}
+        and we will send an invoice.
       </p>
 
       <h2>FAQ</h2>
