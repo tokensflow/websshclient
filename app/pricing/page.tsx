@@ -36,7 +36,7 @@ const plans: { name: string; source: "pricing-pro" | "pricing-personal" | "prici
     status: "Available now",
     features: ["The whole service on your own VPS", "Keys and logs never leave your server", "One Docker container"],
     footnote: ["/self-hosted#licensing", "Personal use is free"],
-    buy: "mailto:miaiuy549@gmail.com?subject=Web%20SSH%20Client%20commercial%20license",
+    buy: "mailto:sales@websshclient.com?subject=Web%20SSH%20Client%20commercial%20license",
   },
   {
     name: "Free",
