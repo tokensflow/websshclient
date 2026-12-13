@@ -295,7 +295,7 @@ export default function SelfHostedPage() {
         <li>Node runs as the unprivileged <code>node</code> user, and the image contains no keys, tokens, or .env files.</li>
       </ul>
 
-      <h2>Licensing</h2>
+      <h2 id="licensing">Licensing</h2>
       <p>
         Personal use is free. Commercial or team use costs $59 per year. The software has no license check and never
         phones home; we rely on the honor system. Commercial licenses are not on sale yet: to be told when they are,

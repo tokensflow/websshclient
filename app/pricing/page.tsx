@@ -6,13 +6,13 @@ import TrackView from "./TrackView";
 export const metadata: Metadata = {
   title: { absolute: "Pricing – Web SSH Client" },
   description:
-    "Web SSH Client is free to use today with no account. Planned paid plans: Pro at $4.9/mo or $39/yr, and a self-hosted Personal license at $59/yr.",
+    "Web SSH Client is free to use today with no account. Planned paid plans: Pro at $4.9/mo or $39/yr, and a self-hosted commercial license at $59/yr (personal use is free).",
   alternates: { canonical: "/pricing" },
 };
 
-// Left to right: Pro, self-hosted Personal, Free. Only Free exists today, so
+// Left to right: Pro, self-hosted Commercial, Free. Only Free exists today, so
 // the paid plans say "coming soon" and have no buy button.
-const plans: { name: string; source: "pricing-pro" | "pricing-personal" | "pricing-free"; price: string; period: string; note: string; status: string; features: string[]; guide?: string }[] = [
+const plans: { name: string; source: "pricing-pro" | "pricing-personal" | "pricing-free"; price: string; period: string; note: string; status: string; features: string[]; footnote?: [string, string] }[] = [
   {
     name: "Pro",
     source: "pricing-pro",
@@ -27,14 +27,14 @@ const plans: { name: string; source: "pricing-pro" | "pricing-personal" | "prici
     ],
   },
   {
-    name: "Self-hosted Personal",
+    name: "Self-hosted Commercial",
     source: "pricing-personal",
     price: "$59",
     period: "/year",
-    note: "Run it on your own server",
+    note: "One license for commercial or team use on your own server",
     status: "Coming soon",
     features: ["The whole service on your own VPS", "Keys and logs never leave your server", "One Docker container"],
-    guide: "/self-hosted",
+    footnote: ["/self-hosted#licensing", "Personal use is free"],
   },
   {
     name: "Free",
@@ -86,14 +86,6 @@ export default function PricingPage() {
                 ))}
               </ul>
               <div className="mt-6 space-y-2">
-                {p.guide && (
-                  <Link
-                    href={p.guide}
-                    className="block rounded-md border border-zinc-700 py-2.5 text-center text-sm text-zinc-200 hover:bg-zinc-900"
-                  >
-                    Self-hosting guide
-                  </Link>
-                )}
                 {available && (
                   <Link
                     href="/terminal"
@@ -102,7 +94,12 @@ export default function PricingPage() {
                     Open Terminal
                   </Link>
                 )}
-                {!p.guide && <WaitlistForm source={p.source} collapsed />}
+                <WaitlistForm source={p.source} collapsed />
+                {p.footnote && (
+                  <Link href={p.footnote[0]} className="block text-center text-xs text-zinc-500 underline hover:text-zinc-300">
+                    {p.footnote[1]}
+                  </Link>
+                )}
               </div>
             </section>
           );
