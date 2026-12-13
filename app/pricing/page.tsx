@@ -6,7 +6,7 @@ import TrackView from "./TrackView";
 export const metadata: Metadata = {
   title: { absolute: "Pricing – Web SSH Client" },
   description:
-    "Web SSH Client is free to use today with no account. Planned paid plans: Pro at $4.9/mo or $39/yr, and a self-hosted commercial license at $59/yr (personal use is free).",
+    "Web SSH Client is free to use today with no account. A self-hosted commercial license is $59/yr (personal use is free); Pro at $4.9/mo or $39/yr is planned.",
   alternates: { canonical: "/pricing" },
 };
 
