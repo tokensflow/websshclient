@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 };
 
 const IMAGE = "ghcr.io/tokensflow/websshclient:latest";
+const REPO = "https://github.com/tokensflow/websshclient";
 
 // Every command on this page was run as written against the published image.
 // The data-cmd names let the release check pull them out of the HTML.
@@ -148,6 +149,11 @@ export default function SelfHostedPage() {
         license server.
       </p>
 
+      <p>
+        Source code and image:{" "}
+        <a href={REPO} className="text-emerald-400 underline">github.com/tokensflow/websshclient</a>
+      </p>
+
       <h2>Quick start</h2>
       <p>On any Linux server with Docker 23 or newer, run as root or prefix each command with sudo:</p>
       <Cmd name="pull" />
@@ -204,7 +210,8 @@ export default function SelfHostedPage() {
 
       <h2>Environment variables</h2>
       <p>
-        Pass them with <code>-e NAME=value</code>, or copy <code>.env.example</code> from the repository and use{" "}
+        Pass them with <code>-e NAME=value</code>, or copy{" "}
+        <a href={`${REPO}/blob/main/.env.example`} className="underline"><code>.env.example</code></a> from the repository and use{" "}
         <code>--env-file</code>. An invalid value stops the container at startup with a message that names the variable;
         it never falls back to a default silently.
       </p>
@@ -317,6 +324,7 @@ export default function SelfHostedPage() {
         <Link href="/terminal" className="text-emerald-400 underline">Try the online SSH terminal</Link>
         <Link href="/security" className="text-emerald-400 underline">How credentials are handled</Link>
         <Link href="/pricing" className="text-emerald-400 underline">Pricing</Link>
+        <a href={REPO} className="text-emerald-400 underline">GitHub</a>
       </p>
     </article>
   );
