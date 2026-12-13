@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import GuideLinks from "../GuideLinks";
+import GuideLinks, { OtherPlatforms } from "../GuideLinks";
 
 export const metadata: Metadata = {
   title: { absolute: "Free SSH Client for iPhone – Fix Your Server From Your Phone" },
@@ -59,6 +59,7 @@ export default function IphonePage() {
         <li><strong>Daily connection limit reached</strong>: 40 connections per day per IP on the free plan; on mobile data your IP may be shared. See <Link href="/pricing" className="underline">pricing</Link>.</li>
       </ul>
 
+      <OtherPlatforms current="/free-ssh-client-for-iphone" />
       <GuideLinks current="/free-ssh-client-for-iphone" />
     </article>
   );

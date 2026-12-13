@@ -144,7 +144,8 @@ export default function SelfHostedPage() {
       <h1 className="text-3xl font-bold tracking-tight">Self-Hosted SSH Client with Docker</h1>
       <p className="mt-4 text-lg">
         The whole service, the site, the browser terminal, and the SSH relay, ships as one Docker image that runs a single
-        Node.js process on your own machine. SSH still runs in the browser, so even your server only forwards encrypted
+        Node.js process on your own machine.{" "}
+        <Link href="/web-ssh" className="underline">SSH still runs in the browser</Link>, so even your server only forwards encrypted
         bytes. Your keys, passwords, and connection logs never pass through us, and nothing calls home: no analytics, no
         license server.
       </p>

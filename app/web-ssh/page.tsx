@@ -74,7 +74,8 @@ export default function WebSshPage() {
         If you copy files, forward ports, hop through a bastion, or keep sessions open all day, use OpenSSH on your own
         computer. Web SSH is for when that computer is not with you, or cannot install anything: a work laptop, a
         Chromebook, a tablet, or a phone. If you need private-network targets or different limits, you can{" "}
-        <Link href="/self-hosted" className="underline">run the same service yourself</Link>.
+        <Link href="/self-hosted" className="underline">run the same service yourself</Link>. Looking after several
+        servers? <Link href="/vps-management" className="underline">VPS management</Link> covers working across them.
       </p>
 
       <GuideLinks current="/web-ssh" />

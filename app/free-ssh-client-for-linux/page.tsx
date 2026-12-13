@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import GuideLinks from "../GuideLinks";
+import GuideLinks, { OtherPlatforms } from "../GuideLinks";
 
 export const metadata: Metadata = {
   title: { absolute: "Free SSH Client for Linux – Browser SSH When You Can't Use Yours" },
@@ -61,6 +61,7 @@ export default function LinuxPage() {
         Other free-plan limits are on <Link href="/pricing" className="underline">pricing</Link>.
       </p>
 
+      <OtherPlatforms current="/free-ssh-client-for-linux" />
       <GuideLinks current="/free-ssh-client-for-linux" />
     </article>
   );

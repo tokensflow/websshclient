@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import GuideLinks from "../GuideLinks";
+import GuideLinks, { OtherPlatforms } from "../GuideLinks";
 
 export const metadata: Metadata = {
   title: { absolute: "Free SSH Client for Windows – No PuTTY, No Install" },
@@ -57,6 +57,7 @@ export default function WindowsPage() {
         Free use allows 2 sessions at once and 40 connections a day; see <Link href="/pricing" className="underline">pricing</Link>.
       </p>
 
+      <OtherPlatforms current="/free-ssh-client-for-windows" />
       <GuideLinks current="/free-ssh-client-for-windows" />
     </article>
   );

@@ -32,8 +32,28 @@ export default function GuideLinks({ current }: { current: string }) {
         <Link href="/" className="hover:text-zinc-100 hover:underline">Web SSH Client home</Link>
       </p>
       <ul className="mt-4 mb-0! flex list-none! flex-wrap gap-x-5 gap-y-2 pl-0!">{guides.map(([h, l]) => link(h, l))}</ul>
-      <p className="mt-4 text-zinc-500">Free SSH client for:</p>
-      <ul className="mt-1 mb-0! flex list-none! flex-wrap gap-x-5 gap-y-2 pl-0!">{platforms.map(([h, l]) => link(h, l))}</ul>
+      {!current.startsWith("/free-ssh-client-for-") && (
+        <>
+          <p className="mt-4 text-zinc-500">Free SSH client for:</p>
+          <ul className="mt-1 mb-0! flex list-none! flex-wrap gap-x-5 gap-y-2 pl-0!">{platforms.map(([h, l]) => link(h, l))}</ul>
+        </>
+      )}
     </nav>
+  );
+}
+
+/** In-body line at the end of each platform page: the other five platforms and VPS management. */
+export function OtherPlatforms({ current }: { current: string }) {
+  const others = platforms.filter(([h]) => h !== current);
+  return (
+    <p className="mt-10">
+      <strong>Other platforms:</strong>{" "}
+      {others.map(([h, l]) => (
+        <span key={h}>
+          <Link href={h} className="underline">{l}</Link>,{" "}
+        </span>
+      ))}
+      and, for more than one server, <Link href="/vps-management" className="underline">VPS management</Link>.
+    </p>
   );
 }

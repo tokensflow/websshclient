@@ -58,6 +58,17 @@ export default function TerminalPage() {
           <Link href="/security" className="underline">security</Link>.
         </p>
 
+        <p>
+          Using a phone or tablet? See the tips for{" "}
+          <Link href="/free-ssh-client-for-ipad" className="underline">iPad</Link>,{" "}
+          <Link href="/free-ssh-client-for-iphone" className="underline">iPhone</Link>, and{" "}
+          <Link href="/free-ssh-client-for-android" className="underline">Android</Link>.
+        </p>
+        <p>
+          Emergency access: the <Link href="/online-ssh" className="underline">online SSH checklist</Link> covers what to
+          have ready and what to do when SSH itself is down.
+        </p>
+
         <p className="mt-8 flex gap-5 text-sm">
           <Link href="/" className="text-emerald-400 underline">Web SSH Client home</Link>
           <Link href="/pricing" className="text-emerald-400 underline">Pricing</Link>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import GuideLinks from "../GuideLinks";
+import GuideLinks, { OtherPlatforms } from "../GuideLinks";
 
 export const metadata: Metadata = {
   title: { absolute: "Free SSH Client for Mac – SSH From Safari or Chrome" },
@@ -58,6 +58,7 @@ export default function MacPage() {
         Limits for free use are listed on <Link href="/pricing" className="underline">pricing</Link>.
       </p>
 
+      <OtherPlatforms current="/free-ssh-client-for-mac" />
       <GuideLinks current="/free-ssh-client-for-mac" />
     </article>
   );

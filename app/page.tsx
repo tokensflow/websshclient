@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import WaitlistForm from "./WaitlistForm";
-import { guides, platforms } from "./GuideLinks";
+import { guides } from "./GuideLinks";
 
 export const metadata: Metadata = {
   title: { absolute: "Web SSH Client – Connect to Any Server From Your Browser" },
@@ -24,6 +24,16 @@ const benefits = [
     "The whole service, site and relay, is one Node.js process that runs on any VPS, so you can keep even connection metadata on your own machine.",
     "/self-hosted",
   ],
+];
+
+// One line per platform page, each naming what is different there.
+const devices: [string, string, string][] = [
+  ["/free-ssh-client-for-windows", "Windows", "convert PuTTY .ppk keys to OpenSSH, and paste with Ctrl+Shift+V"],
+  ["/free-ssh-client-for-mac", "Mac", "find keys in the hidden ~/.ssh folder, and use Esc for Meta since Option types symbols"],
+  ["/free-ssh-client-for-linux", "Linux", "reach your server over HTTPS when a network blocks outgoing port 22"],
+  ["/free-ssh-client-for-ipad", "iPad", "load your key from the Files app, and press Ctrl+[ when the keyboard has no Esc"],
+  ["/free-ssh-client-for-iphone", "iPhone", "quick fixes from Safari without Ctrl or Esc keys"],
+  ["/free-ssh-client-for-android", "Android", "switch to a keyboard with Ctrl, Esc, and arrow keys"],
 ];
 
 // The FAQPage structured data below uses these exact strings, so the visible
@@ -118,6 +128,17 @@ export default function Home() {
       </section>
 
       <section className="mt-16 max-w-3xl">
+        <h2 className="text-2xl font-semibold">SSH from any device</h2>
+        <ul className="mt-4 space-y-2 text-zinc-300">
+          {devices.map(([href, label, note]) => (
+            <li key={href}>
+              <Link href={href} className="font-medium text-emerald-400 underline">{label}</Link>: {note}.
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="mt-16 max-w-3xl">
         <h2 className="text-2xl font-semibold">Privacy</h2>
         <p className="mt-4 text-zinc-300">
           The SSH protocol runs in your browser. Our relay only forwards encrypted bytes between your browser and your
@@ -153,12 +174,6 @@ export default function Home() {
           <li><Link href="/pricing" className="hover:text-zinc-100">Pricing</Link></li>
           <li><Link href="/self-hosted" className="hover:text-zinc-100">Self-hosted</Link></li>
           {guides.map(([href, label]) => (
-            <li key={href}><Link href={href} className="hover:text-zinc-100">{label}</Link></li>
-          ))}
-        </ul>
-        <p className="mt-4 text-zinc-500">Free SSH client for:</p>
-        <ul className="mt-1 flex flex-wrap gap-x-5 gap-y-2">
-          {platforms.map(([href, label]) => (
             <li key={href}><Link href={href} className="hover:text-zinc-100">{label}</Link></li>
           ))}
         </ul>

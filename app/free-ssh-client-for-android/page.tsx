@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import GuideLinks from "../GuideLinks";
+import GuideLinks, { OtherPlatforms } from "../GuideLinks";
 
 export const metadata: Metadata = {
   title: { absolute: "Free SSH Client for Android – SSH in Chrome, Nothing to Install" },
@@ -58,6 +58,7 @@ export default function AndroidPage() {
         <li><strong>Session reached the 60-minute limit</strong>: free sessions last an hour. Reconnect; see <Link href="/pricing" className="underline">pricing</Link> for all limits.</li>
       </ul>
 
+      <OtherPlatforms current="/free-ssh-client-for-android" />
       <GuideLinks current="/free-ssh-client-for-android" />
     </article>
   );
