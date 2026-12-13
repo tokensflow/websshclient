@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import WaitlistForm from "./WaitlistForm";
+import { guides, platforms } from "./GuideLinks";
 
 export const metadata: Metadata = {
   title: { absolute: "Web SSH Client – Connect to Any Server From Your Browser" },
@@ -151,6 +152,15 @@ export default function Home() {
         <ul className="flex flex-wrap gap-x-5 gap-y-2">
           <li><Link href="/pricing" className="hover:text-zinc-100">Pricing</Link></li>
           <li><Link href="/self-hosted" className="hover:text-zinc-100">Self-hosted</Link></li>
+          {guides.map(([href, label]) => (
+            <li key={href}><Link href={href} className="hover:text-zinc-100">{label}</Link></li>
+          ))}
+        </ul>
+        <p className="mt-4 text-zinc-500">Free SSH client for:</p>
+        <ul className="mt-1 flex flex-wrap gap-x-5 gap-y-2">
+          {platforms.map(([href, label]) => (
+            <li key={href}><Link href={href} className="hover:text-zinc-100">{label}</Link></li>
+          ))}
         </ul>
       </nav>
     </div>

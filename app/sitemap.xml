@@ -5,4 +5,13 @@
   <url><loc>https://websshclient.com/pricing</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://websshclient.com/self-hosted</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://websshclient.com/security</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://websshclient.com/web-ssh</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://websshclient.com/online-ssh</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://websshclient.com/vps-management</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://websshclient.com/free-ssh-client-for-windows</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://websshclient.com/free-ssh-client-for-mac</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://websshclient.com/free-ssh-client-for-linux</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://websshclient.com/free-ssh-client-for-ipad</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://websshclient.com/free-ssh-client-for-iphone</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://websshclient.com/free-ssh-client-for-android</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>

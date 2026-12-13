@@ -14,12 +14,12 @@ Add no pages outside this list. Each page has a canonical URL pointing to itself
 | `/terminal` | online ssh terminal | 0 |
 | `/security` | (how credentials are handled) | 0 |
 | `/robots.txt`, `/sitemap.xml` | – | 0 |
-| `/web-ssh` | | later |
-| `/online-ssh` | | later |
-| `/vps-management` | | later |
+| `/web-ssh` | web ssh (how it works, limits) | 2 |
+| `/online-ssh` | online ssh (emergency access) | 2 |
+| `/vps-management` | vps management | 2 |
 | `/pricing` | pricing | 0 (paid plans shown as coming soon) |
 | `/self-hosted` | self-hosted ssh client | 1 (Docker deployment docs) |
-| `/free-ssh-client-for-{windows,mac,linux,ipad,iphone,android}` | | later |
+| `/free-ssh-client-for-{windows,mac,linux,ipad,iphone,android}` | free ssh client for {platform} | 2 |
 | `/blog/{slug}` | | later |
 
 Every page has a unique title, description, and H1, and its full text is in the server-rendered HTML (no empty client-rendered div).
