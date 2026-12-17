@@ -58,6 +58,50 @@ export default function TerminalPage() {
           <Link href="/security" className="underline">security</Link>.
         </p>
 
+        <h2>Check for yourself where SSH runs</h2>
+        <p>
+          A web SSH tool either runs SSH in your browser or on its own server, and you can tell which from your
+          browser&apos;s developer tools. Open them (F12, or Cmd+Option+I on a Mac), go to the Network panel, and reload
+          this page.
+        </p>
+        <ul>
+          <li>
+            <strong>The SSH client loads into the page.</strong> Before you press Connect, the list shows{" "}
+            <code>ssh.wasm</code> (type wasm, about 1.8 MB transferred) and <code>wasm_exec.js</code>. That file is
+            the SSH client, built from the <code>wasm/</code> folder of the{" "}
+            <a href="https://github.com/tokensflow/websshclient" className="underline">public source code</a>.
+          </li>
+          <li>
+            <strong>Only the host and port go to the relay.</strong> Connect, then filter the list by WS. The one
+            WebSocket is <code>wss://websshclient.com/relay?host=…&amp;port=…</code>; its address carries no user name or
+            password.
+          </li>
+          <li>
+            <strong>The frames are SSH, sent by your browser.</strong> Open that WebSocket&apos;s Messages tab (Response
+            in Firefox). The relay first sends one text message, <code>{`{"type":"open"}`}</code>. The first binary frame
+            your browser sends reads <code>SSH-2.0-WebSSHClient</code>, the version line of the SSH client in this page,
+            and your server answers with its own, such as <code>SSH-2.0-OpenSSH_9.6</code>. The next few frames still
+            show readable algorithm and key type names, because SSH negotiates them before encryption starts.
+          </li>
+          <li>
+            <strong>Everything after that is encrypted.</strong> Type a word you will recognise, such as{" "}
+            <code>echo pineapple42</code>. It shows on screen, but view the frames as UTF-8 or hex and no frame
+            contains it, and none contains your password. A tool that runs SSH on its server looks different: your
+            password goes out in a request, and its frames carry readable terminal text.
+          </li>
+          <li>
+            <strong>The host key check happens here.</strong> The fingerprint prompt on first connection is a dialog
+            from this page, and the accepted fingerprint is kept under <code>webssh.knownHosts</code> in this
+            site&apos;s local storage (Application panel in Chrome, Storage in Firefox).
+          </li>
+        </ul>
+        <p>
+          What the relay itself does you can read in <code>worker/index.mjs</code> and <code>relay/relay.mjs</code>: it
+          opens a TCP connection and copies bytes, and logs only the time, your IP, target host and port, duration, byte
+          counts, and why the session ended. To see those log lines yourself, run the{" "}
+          <Link href="/self-hosted" className="underline">self-hosted</Link> image and watch <code>docker logs webssh</code>.
+        </p>
+
         <p>
           Using a phone or tablet? See the tips for{" "}
           <Link href="/free-ssh-client-for-ipad" className="underline">iPad</Link>,{" "}
