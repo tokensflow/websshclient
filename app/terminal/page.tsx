@@ -6,7 +6,7 @@ import WaitlistForm from "../WaitlistForm";
 export const metadata: Metadata = {
   title: { absolute: "Online SSH Terminal – Free Web SSH in Your Browser" },
   description:
-    "Paste a host and connect. A free online SSH terminal that runs in your browser — nothing to download. Sign up to save servers and sync across devices.",
+    "Paste a host and connect. A free online SSH terminal that runs in your browser — nothing to download. Join the waitlist to save servers and sync across devices.",
   alternates: { canonical: "/terminal" },
 };
 

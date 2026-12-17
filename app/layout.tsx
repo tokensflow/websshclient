@@ -24,11 +24,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Link href="/" className="font-semibold text-zinc-100">
               <span className="text-emerald-400">&gt;_</span> {SITE_NAME}
             </Link>
-            <div className="flex gap-4 whitespace-nowrap text-zinc-400">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 whitespace-nowrap text-zinc-400">
               <Link href="/terminal" className="hover:text-zinc-100">Terminal</Link>
               <Link href="/security" className="hover:text-zinc-100">Security</Link>
               <Link href="/self-hosted" className="hover:text-zinc-100">Self-hosted</Link>
               <Link href="/pricing" className="hover:text-zinc-100">Pricing</Link>
+              <Link href="/web-ssh" className="hover:text-zinc-100">Web SSH</Link>
+              <Link href="/online-ssh" className="hover:text-zinc-100">Online SSH</Link>
             </div>
           </nav>
         </header>

@@ -128,7 +128,7 @@ export default function TerminalClient() {
   return (
     // Fills the screen below the site header and the H1 line, so the
     // explanatory text sits below the fold.
-    <section aria-label="SSH terminal" className="flex h-[calc(100svh-5.5rem)] min-h-[26rem] flex-col border-b border-zinc-800 bg-[#09090b]">
+    <section aria-label="SSH terminal" className="flex h-[calc(100svh-8rem)] min-h-[26rem] md:h-[calc(100svh-5.5rem)] flex-col border-b border-zinc-800 bg-[#09090b]">
       {!showTerm ? null : (
         <div className="flex items-center justify-between gap-2 border-b border-zinc-800 px-3 py-2 text-sm text-zinc-400">
           <span className="truncate" role="status">{status}</span>
